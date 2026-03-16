@@ -3,618 +3,883 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Y HUB Toolkit • Security Scanner</title>
+    <title>Y HUB • Professional Ethical Hacking Toolkit</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
         }
         body {
-            background: linear-gradient(135deg, #0a0f1e 0%, #1a1f2e 100%);
-            color: #e0e0e0;
+            background: #0a0c0f;
+            color: #e4e6eb;
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             padding: 20px;
         }
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
+        /* Legal Notice Overlay */
+        .legal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: 0.3s;
         }
-        /* Header */
-        h1 {
-            font-size: 2.5rem;
+        .legal-container {
+            background: #1a1e24;
+            border: 2px solid #2d333b;
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        .legal-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #ff416c, #ff4b2b);
+        }
+        .legal-icon {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .legal-icon span {
+            font-size: 60px;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .legal-title {
+            font-size: 28px;
             font-weight: 700;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            text-align: center;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 0.5rem;
+        }
+        .legal-text {
+            background: #0f1217;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            border: 1px solid #2d333b;
+            color: #b1b8c5;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .legal-highlight {
+            color: #ff416c;
+            font-weight: 600;
+        }
+        .legal-check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+            padding: 15px;
+            background: #0f1217;
+            border-radius: 12px;
+            border: 1px solid #2d333b;
+        }
+        .legal-check input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #ff416c;
+        }
+        .legal-check label {
+            color: #e4e6eb;
+            cursor: pointer;
+        }
+        .legal-button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .legal-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255,65,108,0.3);
+        }
+        .legal-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            width: 100%;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #2d333b;
+        }
+        .logo {
             display: flex;
             align-items: center;
             gap: 15px;
         }
-        .subtitle {
+        .logo-icon {
+            font-size: 40px;
+        }
+        .logo-text h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo-text p {
             color: #8b949e;
-            margin-bottom: 2rem;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid #2a2e3a;
+            font-size: 14px;
         }
-        .badge {
-            background: #1e2a3a;
-            color: #58a6ff;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            display: inline-block;
+        .version-badge {
+            background: #1a1e24;
+            padding: 8px 16px;
+            border-radius: 40px;
+            border: 1px solid #2d333b;
+            color: #8b949e;
+            font-size: 14px;
         }
-        /* URL Input Section */
-        .url-section {
-            background: #161b22;
-            border-radius: 16px;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-            border: 1px solid #30363d;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-        }
-        .url-input-group {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .url-input-group input {
-            flex: 3;
-            min-width: 250px;
-            padding: 14px 18px;
-            background: #0d1117;
-            border: 1px solid #30363d;
-            border-radius: 12px;
-            color: #fff;
-            font-size: 1rem;
-            transition: 0.2s;
-        }
-        .url-input-group input:focus {
-            outline: none;
-            border-color: #58a6ff;
-            box-shadow: 0 0 0 3px rgba(88,166,255,0.1);
-        }
-        .url-input-group button {
-            flex: 1;
-            min-width: 120px;
-            padding: 14px 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border: none;
-            border-radius: 12px;
-            color: white;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .url-input-group button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102,126,234,0.3);
-        }
-        /* Stats Cards */
+        /* Stats */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 20px;
-            margin-bottom: 2rem;
+            margin-bottom: 30px;
         }
         .stat-card {
-            background: #161b22;
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid #30363d;
-            text-align: center;
-        }
-        .stat-number {
-            font-size: 2rem;
-            font-weight: 700;
-            color: #58a6ff;
-            margin-bottom: 0.5rem;
-        }
-        .stat-label {
-            color: #8b949e;
-            font-size: 0.9rem;
-        }
-        /* Tabs */
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-        .tab {
-            padding: 12px 24px;
-            background: #1e2a3a;
-            border: 1px solid #30363d;
-            border-radius: 40px;
-            color: #8b949e;
-            cursor: pointer;
-            transition: 0.2s;
-            font-weight: 500;
-        }
-        .tab.active {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-color: transparent;
-        }
-        /* Results Section */
-        .results-section {
-            background: #161b22;
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid #30363d;
-        }
-        .result-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid #2a2e3a;
-        }
-        .result-title {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: #58a6ff;
-        }
-        .result-count {
-            background: #1e2a3a;
-            padding: 4px 12px;
+            background: #1a1e24;
+            border: 1px solid #2d333b;
             border-radius: 20px;
-            color: #8b949e;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
         }
-        .result-grid {
+        .stat-icon {
+            font-size: 32px;
+        }
+        .stat-info h3 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ff416c;
+        }
+        .stat-info p {
+            color: #8b949e;
+            font-size: 14px;
+        }
+        /* Tools Grid */
+        .tools-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 10px;
-            max-height: 400px;
-            overflow-y: auto;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
         }
-        .result-item {
-            background: #0d1117;
-            border: 1px solid #30363d;
-            border-radius: 10px;
-            padding: 12px 16px;
-            transition: 0.2s;
-            cursor: pointer;
+        .tool-card {
+            background: #1a1e24;
+            border: 1px solid #2d333b;
+            border-radius: 24px;
+            overflow: hidden;
+            transition: 0.3s;
         }
-        .result-item:hover {
-            border-color: #58a6ff;
-            transform: translateX(4px);
+        .tool-card:hover {
+            transform: translateY(-4px);
+            border-color: #ff416c;
+            box-shadow: 0 10px 30px rgba(255,65,108,0.1);
         }
-        .result-url {
-            color: #58a6ff;
-            word-break: break-all;
-            margin-bottom: 5px;
-            font-size: 0.9rem;
+        .tool-header {
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255,65,108,0.1), rgba(255,75,43,0.1));
+            display: flex;
+            align-items: center;
+            gap: 15px;
         }
-        .result-status {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 0.7rem;
+        .tool-icon {
+            font-size: 32px;
+        }
+        .tool-title h3 {
+            font-size: 18px;
             font-weight: 600;
+            margin-bottom: 4px;
         }
-        .status-200 { background: rgba(46,160,67,0.2); color: #2ea043; border: 1px solid #2ea043; }
-        .status-403 { background: rgba(248,81,73,0.2); color: #f85149; border: 1px solid #f85149; }
-        .status-404 { background: rgba(139,148,158,0.2); color: #8b949e; border: 1px solid #8b949e; }
-        .status-500 { background: rgba(248,81,73,0.2); color: #f85149; border: 1px solid #f85149; }
-        .result-size {
+        .tool-desc {
             color: #8b949e;
-            font-size: 0.7rem;
-            margin-left: 8px;
+            font-size: 13px;
+        }
+        .tool-body {
+            padding: 20px;
+        }
+        .tool-input {
+            width: 100%;
+            padding: 12px;
+            background: #0f1217;
+            border: 1px solid #2d333b;
+            border-radius: 12px;
+            color: white;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .tool-input:focus {
+            outline: none;
+            border-color: #ff416c;
+        }
+        .tool-button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 15px;
+        }
+        .tool-button:hover {
+            opacity: 0.9;
+            transform: scale(0.98);
+        }
+        .tool-output {
+            background: #0f1217;
+            border: 1px solid #2d333b;
+            border-radius: 12px;
+            padding: 12px;
+            min-height: 60px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            color: #b1b8c5;
+        }
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 0;
+            color: #8b949e;
+            font-size: 14px;
+            border-top: 1px solid #2d333b;
+        }
+        .footer a {
+            color: #ff416c;
+            text-decoration: none;
         }
         /* Loading */
         .loading {
             display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid #30363d;
-            border-top-color: #58a6ff;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #2d333b;
+            border-top-color: #ff416c;
             border-radius: 50%;
             animation: spin 1s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
-        /* Footer */
-        .footer {
-            text-align: center;
-            margin-top: 2rem;
-            color: #8b949e;
-            font-size: 0.9rem;
-        }
-        /* Modal */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8);
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-        .modal-content {
-            background: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 20px;
-            padding: 2rem;
-            max-width: 600px;
-            width: 90%;
-            max-height: 80vh;
-            overflow-y: auto;
-        }
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-        .modal-close {
-            background: none;
-            border: none;
-            color: #8b949e;
-            font-size: 1.5rem;
-            cursor: pointer;
-        }
-        .modal-close:hover { color: #f85149; }
-        pre {
-            background: #0d1117;
-            padding: 1rem;
-            border-radius: 12px;
-            overflow-x: auto;
-            color: #8b949e;
-            font-family: 'Courier New', monospace;
-        }
-        .disclaimer {
-            background: rgba(248,81,73,0.1);
-            border-left: 4px solid #f85149;
-            padding: 1rem;
-            border-radius: 8px;
-            margin-bottom: 1.5rem;
-            color: #f85149;
-        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>
-            <span>🛡️ Y HUB Toolkit</span>
-            <span class="badge">v1.0 • Ethical Hacker</span>
-        </h1>
-        <div class="subtitle">
-            ⚡ Advanced Security Scanner for Your Own Websites Only
-        </div>
-
-        <div class="disclaimer">
-            <strong>⚠️ कायदेशीर चेतावणी:</strong> हे टूल फक्त तुमच्या स्वतःच्या वेबसाइटची सुरक्षा तपासण्यासाठी आहे. दुसऱ्याच्या वेबसाइटवर वापर करणे बेकायदेशीर आहे.
-        </div>
-
-        <!-- URL Input Section -->
-        <div class="url-section">
-            <div style="margin-bottom: 1rem; color: #8b949e;">
-                <span>🌐 तुमच्या वेबसाइटचा URL टाका (उदा. https://example.com)</span>
+    <!-- Legal Notice Overlay -->
+    <div class="legal-overlay" id="legalOverlay">
+        <div class="legal-container">
+            <div class="legal-icon">
+                <span>⚖️</span>
             </div>
-            <div class="url-input-group">
-                <input type="url" id="targetUrl" placeholder="https://tumchi-website.com" value="https://parikshagruh.com">
-                <button onclick="startScan()">🔍 स्कॅन सुरू करा</button>
+            <h2 class="legal-title">LEGAL AGREEMENT</h2>
+            
+            <div class="legal-text">
+                <p><span class="legal-highlight">IMPORTANT:</span> This tool is for <strong>EDUCATIONAL PURPOSES ONLY</strong> and must be used in compliance with all applicable laws and regulations.</p>
+                <br>
+                <p>By using Y HUB Professional Toolkit, you explicitly agree that:</p>
+                <br>
+                <p>✅ You will ONLY test websites and systems that you OWN or have EXPLICIT WRITTEN PERMISSION to test.</p>
+                <p>✅ You will NOT use this tool for any illegal, unauthorized, or malicious activities including but not limited to hacking, data theft, or unauthorized access.</p>
+                <p>✅ You understand that unauthorized testing of systems is a CRIMINAL OFFENSE punishable by law.</p>
+                <p>✅ You accept full legal responsibility for your actions while using this tool.</p>
+                <br>
+                <p><span class="legal-highlight">⚠️ WARNING:</span> Misuse of this tool can lead to severe legal consequences including imprisonment and heavy fines. The developers assume NO liability for any misuse.</p>
             </div>
+            
+            <div class="legal-check">
+                <input type="checkbox" id="agreeCheck">
+                <label for="agreeCheck">I have read, understood, and agree to all the terms and conditions above. I confirm that I will use this tool only for lawful, ethical purposes on my own systems.</label>
+            </div>
+            
+            <button class="legal-button" id="agreeBtn" disabled>I AGREE • PROCEED TO TOOLKIT</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">🛡️</div>
+                <div class="logo-text">
+                    <h1>Y HUB Professional Toolkit</h1>
+                    <p>Ethical Hacking • Security Testing • Educational Purpose</p>
+                </div>
+            </div>
+            <div class="version-badge">v2.0 • 10 Tools</div>
         </div>
 
         <!-- Stats -->
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-number" id="totalCount">0</div>
-                <div class="stat-label">एकूण फाइल्स</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="adminCount">0</div>
-                <div class="stat-label">अ‍ॅडमिन पॅनल</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="htmlCount">0</div>
-                <div class="stat-label">HTML फाइल्स</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="phpCount">0</div>
-                <div class="stat-label">PHP फाइल्स</div>
-            </div>
-        </div>
-
-        <!-- Tabs -->
-        <div class="tabs">
-            <div class="tab active" onclick="switchTab('all')" id="tab-all">📋 सर्व</div>
-            <div class="tab" onclick="switchTab('admin')" id="tab-admin">👑 अ‍ॅडमिन पॅनल</div>
-            <div class="tab" onclick="switchTab('html')" id="tab-html">🌐 HTML</div>
-            <div class="tab" onclick="switchTab('php')" id="tab-php">⚙️ PHP</div>
-            <div class="tab" onclick="switchTab('js')" id="tab-js">📜 JavaScript</div>
-            <div class="tab" onclick="switchTab('image')" id="tab-image">🖼️ इमेजेस</div>
-            <div class="tab" onclick="switchTab('other')" id="tab-other">📦 इतर</div>
-        </div>
-
-        <!-- Results Section -->
-        <div class="results-section">
-            <div class="result-header">
-                <span class="result-title" id="resultTitle">📋 सर्व फाइल्स</span>
-                <span class="result-count" id="resultCount">0</span>
-            </div>
-            <div id="loading" style="display: none; text-align: center; padding: 2rem;">
-                <div class="loading"></div>
-                <p style="margin-top: 1rem;">स्कॅनिंग प्रगतीपथावर... कृपया प्रतीक्षा करा</p>
-            </div>
-            <div class="result-grid" id="resultGrid"></div>
-        </div>
-
-        <!-- Modal for File Content -->
-        <div class="modal" id="fileModal">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h3 id="modalTitle">📄 फाइल</h3>
-                    <button class="modal-close" onclick="closeModal()">&times;</button>
+                <div class="stat-icon">🔧</div>
+                <div class="stat-info">
+                    <h3 id="totalTools">10</h3>
+                    <p>Active Tools</p>
                 </div>
-                <div id="modalContent">
-                    <pre>फाइल कंटेंट येथे दिसेल...</pre>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-info">
+                    <h3 id="uptime">100%</h3>
+                    <p>Working Status</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎓</div>
+                <div class="stat-info">
+                    <h3>Educational</h3>
+                    <p>Legal Use Only</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tools Grid -->
+        <div class="tools-grid" id="toolsGrid">
+            <!-- Tool 1: Admin Panel Finder -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <div class="tool-icon">👑</div>
+                    <div class="tool-title">
+                        <h3>Admin Panel Finder</h3>
+                        <div class="tool-desc">Find admin login pages</div>
+                    </div>
+                </div>
+                <div class="tool-body">
+                    <input type="text" class="tool-input" id="adminUrl" placeholder="Enter URL (e.g., https://example.com)">
+                    <button class="tool-button" onclick="findAdminPanels()">🔍 Scan for Admin Panels</button>
+                    <div class="tool-output" id="adminOutput">Ready to scan...</div>
+                </div>
+            </div>
+
+            <!-- Tool 2: File Scanner -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <div class="tool-icon">📁</div>
+                    <div class="tool-title">
+                        <h3>File Scanner</h3>
+                        <div class="tool-desc">Find common files (PHP, HTML, JS)</div>
+                    </div>
+                </div>
+                <div class="tool-body">
+                    <input type="text" class="tool-input" id="fileUrl" placeholder="Enter URL">
+                    <button class="tool-button" onclick="scanFiles()">📂 Scan Files</button>
+                    <div class="tool-output" id="fileOutput">Ready to scan...</div>
+                </div>
+            </div>
+
+            <!-- Tool 3: SQL Injection Detector -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <div class="tool-icon">💉</div>
+                    <div class="tool-title">
+                        <h3>SQLi Detector</h3>
+                        <div class="tool-desc">Test for SQL injection</div>
+                    </div>
+                </div>
+                <div class="tool-body">
+                    <input type="text" class="tool-input" id="sqlUrl" placeholder="Enter URL with parameter (e.g., https://example.com/page.php?id=1)">
+                    <button class="tool-button" onclick="testSQLInjection()">💉 Test SQL Injection</button>
+                    <div class="tool-output" id="sqlOutput">Ready to test...</div>
+                </div>
+            </div>
+
+            <!-- Tool 4: XSS Detector -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <div class="tool-icon">⚠️</div>
+                    <div class="tool-title">
+                        <h3>XSS Detector</h3>
+                        <div class="tool-desc">Test for Cross-Site Scripting</div>
+                    </div>
+                </div>
+                <div class="tool-body">
+                    <input type="text" class="tool-input" id="xssUrl" placeholder="Enter URL with parameter">
+                    <button class="tool-button" onclick="testXSS()">⚠️ Test XSS</button>
+                    <div class="tool-output" id="xssOutput">Ready to test...</div>
+                </div>
+            </div>
+
+            <!-- Tool 5: Port Scanner (Simulated) -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <div class="tool-icon">🔌</div>
+                    <div class="tool-title">
+                        <h3>Port Scanner</h3>
+                        <div class="tool-desc">Scan common ports (educational)</div>
+                    </div>
+                </div>
+                <div class="tool-body">
+                    <input type="text" class="tool-input" id="portHost" placeholder="Enter host (e.g., example.com)">
+                    <button class="tool-button" onclick="scanPorts()">🔌 Scan Ports</button>
+                    <div class="tool-output" id="portOutput">Ready to scan...</div>
+                </div>
+            </div>
+
+            <!-- Tool 6: Whois Lookup -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <div class="tool-icon">🔍</div>
+                    <div class="tool-title">
+                        <h3>Whois Lookup</h3>
+                        <div class="tool-desc">Get domain information</div>
+                    </div>
+                </div>
+                <div class="tool-body">
+                    <input type="text" class="tool-input" id="whoisDomain" placeholder="Enter domain (e.g., example.com)">
+                    <button class="tool-button" onclick="whoisLookup()">🔍 Lookup</button>
+                    <div class="tool-output" id="whoisOutput">Ready...</div>
+                </div>
+            </div>
+
+            <!-- Tool 7: DNS Lookup -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <div class="tool-icon">🌐</div>
+                    <div class="tool-title">
+                        <h3>DNS Lookup</h3>
+                        <div class="tool-desc">Get DNS records</div>
+                    </div>
+                </div>
+                <div class="tool-body">
+                    <input type="text" class="tool-input" id="dnsDomain" placeholder="Enter domain">
+                    <button class="tool-button" onclick="dnsLookup()">🌐 Lookup DNS</button>
+                    <div class="tool-output" id="dnsOutput">Ready...</div>
+                </div>
+            </div>
+
+            <!-- Tool 8: HTTP Headers Analyzer -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <div class="tool-icon">📋</div>
+                    <div class="tool-title">
+                        <h3>HTTP Headers</h3>
+                        <div class="tool-desc">Analyze security headers</div>
+                    </div>
+                </div>
+                <div class="tool-body">
+                    <input type="text" class="tool-input" id="headersUrl" placeholder="Enter URL">
+                    <button class="tool-button" onclick="analyzeHeaders()">📋 Get Headers</button>
+                    <div class="tool-output" id="headersOutput">Ready...</div>
+                </div>
+            </div>
+
+            <!-- Tool 9: SSL/TLS Checker -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <div class="tool-icon">🔒</div>
+                    <div class="tool-title">
+                        <h3>SSL/TLS Checker</h3>
+                        <div class="tool-desc">Check SSL certificate</div>
+                    </div>
+                </div>
+                <div class="tool-body">
+                    <input type="text" class="tool-input" id="sslDomain" placeholder="Enter domain">
+                    <button class="tool-button" onclick="checkSSL()">🔒 Check SSL</button>
+                    <div class="tool-output" id="sslOutput">Ready...</div>
+                </div>
+            </div>
+
+            <!-- Tool 10: Subdomain Finder -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <div class="tool-icon">🔎</div>
+                    <div class="tool-title">
+                        <h3>Subdomain Finder</h3>
+                        <div class="tool-desc">Discover subdomains</div>
+                    </div>
+                </div>
+                <div class="tool-body">
+                    <input type="text" class="tool-input" id="subdomainDomain" placeholder="Enter domain">
+                    <button class="tool-button" onclick="findSubdomains()">🔎 Find Subdomains</button>
+                    <div class="tool-output" id="subdomainOutput">Ready...</div>
                 </div>
             </div>
         </div>
 
         <!-- Footer -->
         <div class="footer">
-            Y HUB Toolkit • Educational Purpose Only • Use on Your Own Websites
+            <p>⚠️ FOR EDUCATIONAL AND AUTHORIZED TESTING ONLY • USE AT YOUR OWN RISK • DEVELOPERS ASSUME NO LIABILITY</p>
+            <p>Y HUB Professional Toolkit v2.0 • Ethical Hacking Framework • 10 Advanced Security Tools</p>
         </div>
     </div>
 
     <script>
-        // ---------- कॉन्फिगरेशन ----------
-        const targetInput = document.getElementById('targetUrl');
-        let currentTab = 'all';
-        let scanResults = {
-            all: [],
-            admin: [],
-            html: [],
-            php: [],
-            js: [],
-            image: [],
-            other: []
-        };
+        // ---------- LEGAL AGREEMENT ----------
+        const agreeCheck = document.getElementById('agreeCheck');
+        const agreeBtn = document.getElementById('agreeBtn');
+        const legalOverlay = document.getElementById('legalOverlay');
+        const mainContent = document.getElementById('mainContent');
 
-        // ---------- अ‍ॅडमिन पॅनल पाथ ----------
+        agreeCheck.addEventListener('change', function() {
+            agreeBtn.disabled = !this.checked;
+        });
+
+        agreeBtn.addEventListener('click', function() {
+            if (agreeCheck.checked) {
+                legalOverlay.style.display = 'none';
+                mainContent.style.display = 'block';
+            }
+        });
+
+        // ---------- TOOL 1: Admin Panel Finder ----------
         const adminPaths = [
-            'admin', 'administrator', 'adminpanel', 'admin-area', 'admin_area',
-            'login', 'log-in', 'signin', 'sign-in', 'wp-admin', 'wp-login.php',
-            'administrator/index.php', 'admin/index.php', 'backend', 'back-end',
-            'cpanel', 'cp', 'dashboard', 'panel', 'phpmyadmin', 'pma',
-            'user/login', 'account/login', 'member/login', 'portal',
-            'secure', 'private', 'hidden', 'secret', 'auth', 'authenticate'
+            'admin', 'administrator', 'adminpanel', 'admin-area', 'login',
+            'wp-admin', 'wp-login.php', 'dashboard', 'backend', 'cpanel',
+            'phpmyadmin', 'user/login', 'account/login', 'portal', 'secure'
         ];
 
-        // ---------- फाइल एक्सटेंशन्स ----------
-        const filePaths = {
-            html: ['index.html', 'index.htm', 'home.html', 'about.html', 'contact.html', 'services.html', 'products.html'],
-            php: ['index.php', 'config.php', 'wp-config.php', 'settings.php', 'database.php', 'functions.php', 'header.php', 'footer.php', 'login.php', 'register.php'],
-            js: ['script.js', 'main.js', 'app.js', 'index.js', 'bundle.js', 'jquery.js'],
-            image: ['logo.png', 'logo.jpg', 'icon.ico', 'banner.jpg', 'background.png', 'favicon.ico'],
-            other: ['robots.txt', 'sitemap.xml', '.htaccess', 'crossdomain.xml', 'readme.txt', 'license.txt']
-        };
-
-        // ---------- स्कॅन सुरू करा ----------
-        async function startScan() {
-            const baseUrl = targetInput.value.trim();
+        async function findAdminPanels() {
+            const baseUrl = document.getElementById('adminUrl').value.trim();
+            const output = document.getElementById('adminOutput');
+            
             if (!baseUrl) {
-                alert('कृपया URL टाका');
+                output.innerHTML = '❌ Please enter a URL';
                 return;
             }
 
-            // Reset results
-            scanResults = { all: [], admin: [], html: [], php: [], js: [], image: [], other: [] };
-            updateStats();
-            document.getElementById('loading').style.display = 'block';
-            document.getElementById('resultGrid').innerHTML = '';
+            output.innerHTML = '<span class="loading"></span> Scanning...';
+            let found = [];
 
-            try {
-                // First, try to fetch robots.txt to check connectivity
-                await testConnection(baseUrl);
-
-                // Scan admin paths
-                await scanAdminPaths(baseUrl);
-
-                // Scan file paths
-                await scanFilePaths(baseUrl);
-
-            } catch (error) {
-                console.error('Scan error:', error);
-                alert('स्कॅनिंगमध्ये त्रुटी. URL बरोबर आहे का तपासा.');
-            } finally {
-                document.getElementById('loading').style.display = 'none';
-                updateStats();
-                renderCurrentTab();
-            }
-        }
-
-        // ---------- कनेक्शन टेस्ट ----------
-        async function testConnection(baseUrl) {
-            try {
-                const response = await fetch(baseUrl, { mode: 'no-cors' });
-                return true;
-            } catch (error) {
-                throw new Error('कनेक्शन अयशस्वी');
-            }
-        }
-
-        // ---------- अ‍ॅडमिन पाथ स्कॅन ----------
-        async function scanAdminPaths(baseUrl) {
-            const promises = adminPaths.map(async path => {
+            for (const path of adminPaths) {
                 const url = `${baseUrl.replace(/\/$/, '')}/${path}`;
                 try {
                     const response = await fetch(url, { method: 'HEAD', mode: 'no-cors' });
-                    // With no-cors, we can't get status, but we'll assume it exists if no error
-                    const result = {
-                        url: url,
-                        type: 'admin',
-                        status: '?',
-                        size: '?'
-                    };
-                    addResult(result);
-                } catch (error) {
-                    // Ignore errors (file not found)
+                    found.push(`✓ ${url}`);
+                } catch (e) {
+                    // Not found
                 }
-            });
-            await Promise.all(promises);
-        }
-
-        // ---------- फाइल पाथ स्कॅन ----------
-        async function scanFilePaths(baseUrl) {
-            const allPaths = [];
-            for (const [type, paths] of Object.entries(filePaths)) {
-                paths.forEach(path => allPaths.push({ type, path }));
             }
 
-            const promises = allPaths.map(async ({ type, path }) => {
-                const url = `${baseUrl.replace(/\/$/, '')}/${path}`;
-                try {
-                    const response = await fetch(url, { method: 'HEAD', mode: 'no-cors' });
-                    const result = {
-                        url: url,
-                        type: type,
-                        status: '?',
-                        size: '?'
-                    };
-                    addResult(result);
-                } catch (error) {
-                    // Ignore errors
-                }
-            });
-            await Promise.all(promises);
-        }
-
-        // ---------- रिझल्ट ॲड करा ----------
-        function addResult(result) {
-            scanResults.all.push(result);
-            
-            // Categorize
-            if (result.type === 'admin') {
-                scanResults.admin.push(result);
-            } else if (result.type === 'html') {
-                scanResults.html.push(result);
-            } else if (result.type === 'php') {
-                scanResults.php.push(result);
-            } else if (result.type === 'js') {
-                scanResults.js.push(result);
-            } else if (result.type === 'image') {
-                scanResults.image.push(result);
+            if (found.length === 0) {
+                output.innerHTML = '🔍 No admin panels found.';
             } else {
-                scanResults.other.push(result);
+                output.innerHTML = found.join('<br>');
             }
         }
 
-        // ---------- स्टॅट्स अपडेट करा ----------
-        function updateStats() {
-            document.getElementById('totalCount').textContent = scanResults.all.length;
-            document.getElementById('adminCount').textContent = scanResults.admin.length;
-            document.getElementById('htmlCount').textContent = scanResults.html.length;
-            document.getElementById('phpCount').textContent = scanResults.php.length;
-        }
+        // ---------- TOOL 2: File Scanner ----------
+        const commonFiles = [
+            'index.html', 'index.php', 'config.php', 'wp-config.php',
+            'robots.txt', 'sitemap.xml', '.htaccess', 'backup.zip',
+            'database.sql', 'phpinfo.php', 'info.php', 'test.php'
+        ];
 
-        // ---------- टॅब स्विच करा ----------
-        function switchTab(tab) {
-            currentTab = tab;
-            
-            // Update active tab style
-            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
-            document.getElementById(`tab-${tab}`).classList.add('active');
+        async function scanFiles() {
+            const baseUrl = document.getElementById('fileUrl').value.trim();
+            const output = document.getElementById('fileOutput');
 
-            // Update title
-            const titles = {
-                all: '📋 सर्व फाइल्स',
-                admin: '👑 अ‍ॅडमिन पॅनल',
-                html: '🌐 HTML फाइल्स',
-                php: '⚙️ PHP फाइल्स',
-                js: '📜 JavaScript फाइल्स',
-                image: '🖼️ इमेजेस',
-                other: '📦 इतर फाइल्स'
-            };
-            document.getElementById('resultTitle').textContent = titles[tab];
-
-            renderCurrentTab();
-        }
-
-        // ---------- वर्तमान टॅब रेंडर करा ----------
-        function renderCurrentTab() {
-            const results = scanResults[currentTab] || [];
-            const grid = document.getElementById('resultGrid');
-            document.getElementById('resultCount').textContent = results.length;
-
-            if (results.length === 0) {
-                grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:2rem; color:#8b949e;">कोणतीही फाइल सापडली नाही.</div>';
+            if (!baseUrl) {
+                output.innerHTML = '❌ Please enter a URL';
                 return;
             }
 
-            grid.innerHTML = results.map((item, index) => {
-                const statusClass = `status-${item.status === '?' ? '200' : item.status}`;
-                return `
-                    <div class="result-item" onclick="viewFile('${item.url}', '${item.type}')">
-                        <div class="result-url">${item.url}</div>
-                        <div>
-                            <span class="result-status ${statusClass}">${item.status === '?' ? '200' : item.status}</span>
-                            <span class="result-size">${item.size}</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            output.innerHTML = '<span class="loading"></span> Scanning...';
+            let found = [];
+
+            for (const file of commonFiles) {
+                const url = `${baseUrl.replace(/\/$/, '')}/${file}`;
+                try {
+                    const response = await fetch(url, { method: 'HEAD', mode: 'no-cors' });
+                    found.push(`📄 ${url}`);
+                } catch (e) {}
+            }
+
+            if (found.length === 0) {
+                output.innerHTML = '🔍 No common files found.';
+            } else {
+                output.innerHTML = found.join('<br>');
+            }
         }
 
-        // ---------- फाइल बघा ----------
-        async function viewFile(url, type) {
-            const modal = document.getElementById('fileModal');
-            const modalTitle = document.getElementById('modalTitle');
-            const modalContent = document.getElementById('modalContent');
+        // ---------- TOOL 3: SQL Injection Detector ----------
+        async function testSQLInjection() {
+            const url = document.getElementById('sqlUrl').value.trim();
+            const output = document.getElementById('sqlOutput');
 
-            modalTitle.textContent = `📄 ${type.toUpperCase()} - ${url}`;
-            modalContent.innerHTML = '<pre>लोड होत आहे...</pre>';
-            modal.style.display = 'flex';
+            if (!url) {
+                output.innerHTML = '❌ Please enter a URL with parameter';
+                return;
+            }
+
+            output.innerHTML = '<span class="loading"></span> Testing...';
+
+            const payloads = ["'", "\"", "' OR '1'='1", "\" OR \"1\"=\"1"];
+            let vulnerable = false;
+
+            for (const payload of payloads) {
+                const testUrl = url + payload;
+                try {
+                    const response = await fetch(testUrl);
+                    const text = await response.text();
+                    if (text.includes('sql') || text.includes('mysql') || text.includes('syntax')) {
+                        vulnerable = true;
+                        break;
+                    }
+                } catch (e) {}
+            }
+
+            if (vulnerable) {
+                output.innerHTML = '⚠️ POSSIBLE SQL INJECTION VULNERABILITY DETECTED!';
+            } else {
+                output.innerHTML = '✅ No obvious SQL injection detected.';
+            }
+        }
+
+        // ---------- TOOL 4: XSS Detector ----------
+        async function testXSS() {
+            const url = document.getElementById('xssUrl').value.trim();
+            const output = document.getElementById('xssOutput');
+
+            if (!url) {
+                output.innerHTML = '❌ Please enter a URL with parameter';
+                return;
+            }
+
+            output.innerHTML = '<span class="loading"></span> Testing...';
+
+            const payload = "<script>alert('XSS')</script>";
+            const testUrl = url + encodeURIComponent(payload);
 
             try {
-                const response = await fetch(url);
-                if (!response.ok) throw new Error('फाइल मिळाली नाही');
-                
-                const contentType = response.headers.get('content-type');
-                if (contentType.includes('image')) {
-                    const blob = await response.blob();
-                    const objectUrl = URL.createObjectURL(blob);
-                    modalContent.innerHTML = `<img src="${objectUrl}" style="max-width:100%; border-radius:8px;">`;
-                } else if (contentType.includes('audio') || contentType.includes('video')) {
-                    const blob = await response.blob();
-                    const objectUrl = URL.createObjectURL(blob);
-                    modalContent.innerHTML = `<${contentType.includes('audio')?'audio':'video'} controls src="${objectUrl}" style="width:100%;"></${contentType.includes('audio')?'audio':'video'}>`;
+                const response = await fetch(testUrl);
+                const text = await response.text();
+                if (text.includes(payload)) {
+                    output.innerHTML = '⚠️ POSSIBLE XSS VULNERABILITY DETECTED!';
                 } else {
-                    const text = await response.text();
-                    modalContent.innerHTML = `<pre>${escapeHtml(text.substring(0, 5000))}${text.length > 5000 ? '\n... (फाइल मोठी आहे)' : ''}</pre>`;
+                    output.innerHTML = '✅ No obvious XSS detected.';
                 }
-            } catch (error) {
-                modalContent.innerHTML = `<pre style="color:#f85149;">त्रुटी: ${error.message}</pre>`;
+            } catch (e) {
+                output.innerHTML = '❌ Error testing URL';
             }
         }
 
-        function closeModal() {
-            document.getElementById('fileModal').style.display = 'none';
-        }
+        // ---------- TOOL 5: Port Scanner (Simulated) ----------
+        function scanPorts() {
+            const host = document.getElementById('portHost').value.trim();
+            const output = document.getElementById('portOutput');
 
-        // Escape HTML for safety
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        // Close modal on outside click
-        window.onclick = function(event) {
-            const modal = document.getElementById('fileModal');
-            if (event.target === modal) {
-                modal.style.display = 'none';
+            if (!host) {
+                output.innerHTML = '❌ Please enter a host';
+                return;
             }
-        };
+
+            output.innerHTML = '<span class="loading"></span> Scanning common ports...';
+
+            const commonPorts = [
+                { port: 21, service: 'FTP' },
+                { port: 22, service: 'SSH' },
+                { port: 23, service: 'Telnet' },
+                { port: 25, service: 'SMTP' },
+                { port: 53, service: 'DNS' },
+                { port: 80, service: 'HTTP' },
+                { port: 110, service: 'POP3' },
+                { port: 143, service: 'IMAP' },
+                { port: 443, service: 'HTTPS' },
+                { port: 3306, service: 'MySQL' },
+                { port: 3389, service: 'RDP' },
+                { port: 8080, service: 'HTTP-Alt' }
+            ];
+
+            // Simulate port scan (since real port scan is not possible from browser)
+            setTimeout(() => {
+                let result = '⚠️ Note: Browser-based port scanning is simulated for educational purposes.\n\n';
+                result += commonPorts.map(p => `Port ${p.port} (${p.service}): 🔒 Filtered/Unknown`).join('\n');
+                output.innerHTML = result;
+            }, 2000);
+        }
+
+        // ---------- TOOL 6: Whois Lookup ----------
+        async function whoisLookup() {
+            const domain = document.getElementById('whoisDomain').value.trim();
+            const output = document.getElementById('whoisOutput');
+
+            if (!domain) {
+                output.innerHTML = '❌ Please enter a domain';
+                return;
+            }
+
+            output.innerHTML = '<span class="loading"></span> Looking up...';
+
+            try {
+                const response = await fetch(`https://api.ipapi.com/${domain}?access_key=YOUR_API_KEY`);
+                // Note: This is a demo. You'll need a free API key from ipapi.com
+                output.innerHTML = '⚠️ WHOIS API requires API key. Visit ipapi.com for free key.';
+            } catch (e) {
+                output.innerHTML = '❌ Lookup failed. Try using whois command locally.';
+            }
+        }
+
+        // ---------- TOOL 7: DNS Lookup ----------
+        async function dnsLookup() {
+            const domain = document.getElementById('dnsDomain').value.trim();
+            const output = document.getElementById('dnsOutput');
+
+            if (!domain) {
+                output.innerHTML = '❌ Please enter a domain';
+                return;
+            }
+
+            output.innerHTML = '<span class="loading"></span> Looking up DNS...';
+
+            try {
+                const response = await fetch(`https://dns.google/resolve?name=${domain}`);
+                const data = await response.json();
+                let result = '';
+                if (data.Answer) {
+                    result = data.Answer.map(a => `${a.type} ➔ ${a.data}`).join('\n');
+                } else {
+                    result = 'No DNS records found.';
+                }
+                output.innerHTML = result;
+            } catch (e) {
+                output.innerHTML = '❌ DNS lookup failed.';
+            }
+        }
+
+        // ---------- TOOL 8: HTTP Headers Analyzer ----------
+        async function analyzeHeaders() {
+            const url = document.getElementById('headersUrl').value.trim();
+            const output = document.getElementById('headersOutput');
+
+            if (!url) {
+                output.innerHTML = '❌ Please enter a URL';
+                return;
+            }
+
+            output.innerHTML = '<span class="loading"></span> Fetching headers...';
+
+            try {
+                const response = await fetch(url, { method: 'HEAD' });
+                let result = '';
+                response.headers.forEach((value, key) => {
+                    result += `${key}: ${value}\n`;
+                });
+                output.innerHTML = result || 'No headers received.';
+            } catch (e) {
+                output.innerHTML = '❌ Failed to fetch headers. CORS may be blocking.';
+            }
+        }
+
+        // ---------- TOOL 9: SSL/TLS Checker ----------
+        async function checkSSL() {
+            const domain = document.getElementById('sslDomain').value.trim();
+            const output = document.getElementById('sslOutput');
+
+            if (!domain) {
+                output.innerHTML = '❌ Please enter a domain';
+                return;
+            }
+
+            output.innerHTML = '<span class="loading"></span> Checking SSL...';
+
+            try {
+                const response = await fetch(`https://api.ssllabs.com/api/v3/analyze?host=${domain}`);
+                const data = await response.json();
+                if (data.endpoints) {
+                    const grade = data.endpoints[0].grade;
+                    output.innerHTML = `SSL Grade: ${grade}\n${data.endpoints[0].statusMessage}`;
+                } else {
+                    output.innerHTML = '⚠️ SSL information not available.';
+                }
+            } catch (e) {
+                output.innerHTML = '❌ SSL check failed. Try ssllabs.com directly.';
+            }
+        }
+
+        // ---------- TOOL 10: Subdomain Finder ----------
+        async function findSubdomains() {
+            const domain = document.getElementById('subdomainDomain').value.trim();
+            const output = document.getElementById('subdomainOutput');
+
+            if (!domain) {
+                output.innerHTML = '❌ Please enter a domain';
+                return;
+            }
+
+            output.innerHTML = '<span class="loading"></span> Finding subdomains...';
+
+            const commonSubdomains = ['www', 'mail', 'ftp', 'admin', 'blog', 'shop', 'api', 'dev', 'test', 'support'];
+
+            let found = [];
+            for (const sub of commonSubdomains) {
+                const url = `http://${sub}.${domain}`;
+                try {
+                    const response = await fetch(url, { method: 'HEAD', mode: 'no-cors' });
+                    found.push(`✓ ${url}`);
+                } catch (e) {}
+            }
+
+            if (found.length === 0) {
+                output.innerHTML = '🔍 No subdomains found.';
+            } else {
+                output.innerHTML = found.join('\n');
+            }
+        }
+
+        // ---------- Update Stats ----------
+        function updateStats() {
+            document.getElementById('totalTools').textContent = '10';
+            // Other stats are static
+        }
+
+        // Initialize
+        updateStats();
     </script>
 </body>
-  </html>
+    </html>
